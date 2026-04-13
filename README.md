@@ -15,6 +15,7 @@ The idea of the project is to take an RGB image, and to formally perceive the re
 ## The Mathematical Model
 
 The *Oregonator* model is described by a system of three differential equations:
+
 $$
 \frac{\partial a}{\partial t} =
 D_1 \Delta a + \frac{1}{\varepsilon} [q b - a b + a (1 - a)]
@@ -29,7 +30,9 @@ $$
 \frac{\partial c}{\partial t} =
 D_3 \Delta c + [a - c]
 $$
+
 where $a$, $b$, and $c$, are the concentrations of an activator, inhibitor, and a catalyst, respectively; the parameters $\varepsilon$, $\delta$, $q$, and $f$, are positive real values defining the kinetics of the model, and $D_1$, $D_2$, $D_3$ are diffusion coefficients; $t$ is time, and $\Delta$ is the *Laplacian* defined as a sum of second partial derivatives in space coordinates $(x, y)$:
+
 $$
 \Delta = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}
 $$
@@ -37,9 +40,11 @@ $$
 This kind of system of partial differential equations is naturally modelled on a parallel computing hardware like CUDA. The kinetic part is a non-linear point-wise transformation given by polynomial functions in three variables $a$, $b$, and $c$. In case of digital images, the approximating grid of space points $(x, y)$ corresponds to pixels.
 
 The computation of a Laplacian is also naturally parallelized. For an abstract function $u$ evaluated at a pixel $(i, j)$ in the bulk of the image, one needs to compute a weighted sum:
+
 $$
--4 u(i, j) + u(i - 1, j) + u(i+1, j) + u(i, j-1) + u (i, j +1).
+-4 u(i, j) + u(i - 1, j) + u(i+1, j) + u(i, j-1) + u (i, j +1)
 $$
+
 Replace $u$ with $a$, $b$, or $c$. The time derivative can be approximated by a difference of values at time $t$ and $t + dt$ divided by $dt$, and there is an additional choice of a strategy on how to handle the values on the boundary, and in the implementation considered one takes the von Neumann conditions where the values on the boundary are fixed.
 
 ## The Implementation
