@@ -17,19 +17,21 @@ The idea of the project is to take an RGB image, and to formally perceive the re
 The *Oregonator* model is described by a system of three differential equations:
 $$
 \frac{\partial a}{\partial t} =
-D_1 \Delta a + \frac{1}{\varepsilon} [q b - a b + a (1 - a)],
+D_1 \Delta a + \frac{1}{\varepsilon} [q b - a b + a (1 - a)]
 $$
+
 $$
 \frac{\partial b}{\partial t} =
-D_2 \Delta b + \frac{1}{\delta} [-q b - a b + f c],
+D_2 \Delta b + \frac{1}{\delta} [-q b - a b + f c]
 $$
+
 $$
 \frac{\partial c}{\partial t} =
-D_3 \Delta c + [a - c],
+D_3 \Delta c + [a - c]
 $$
 where $a$, $b$, and $c$, are the concentrations of an activator, inhibitor, and a catalyst, respectively; the parameters $\varepsilon$, $\delta$, $q$, and $f$, are positive real values defining the kinetics of the model, and $D_1$, $D_2$, $D_3$ are diffusion coefficients; $t$ is time, and $\Delta$ is the *Laplacian* defined as a sum of second partial derivatives in space coordinates $(x, y)$:
 $$
-\Delta = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}.
+\Delta = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}
 $$
 
 This kind of system of partial differential equations is naturally modelled on a parallel computing hardware like CUDA. The kinetic part is a non-linear point-wise transformation given by polynomial functions in three variables $a$, $b$, and $c$. In case of digital images, the approximating grid of space points $(x, y)$ corresponds to pixels.
@@ -124,7 +126,7 @@ There is no need to supply all of them explicitly, only the ones that need to be
 - `iters_per_frame`: number of dt steps performed to compute the next frame
 - `num_frames`: number of frames produced for the movie
 
-Additional comments about technical details of the implementation are provided in the code itself. Most likely one would wish to try out the Belousov-Zhabotisky transformation on one's own pictures,
+Additional comments about technical details of the implementation are provided in the code itself. Most likely one would wish to try out the Belousov-Zhabotinsky transformation on one's own pictures,
 ```
 make run ARGS="--input path/to/my/file.png"
 ```
