@@ -6,7 +6,6 @@
 #include <iomanip>
 #include <iostream>
 #include <limits> // std::numeric_limits
-#include <npp.h>
 #include <opencv2/opencv.hpp>
 #include <sstream>
 #include <stdexcept>
@@ -38,9 +37,7 @@ int num_digits(int n) {
     return d;
 }
 
-int run_pipeline(const Config& cfg) {
-    std::cout << "hello, world\n";
-
+float run_pipeline(const Config& cfg) {
     // missing input files should fail fast
     if (!std::filesystem::exists(cfg.input)) {
         throw std::runtime_error("Input file does not exist: " + cfg.input);
@@ -112,13 +109,20 @@ int run_pipeline(const Config& cfg) {
         .time_step = cfg.time_step                        // dt
     };
 
-    // The correct behaviour is not to fail early if a directory does not exist.
+    // Do not fail early if a directory does not exist.
     std::filesystem::path outdir{cfg.output};
     std::filesystem::path tmpdir{cfg.tmp};
 
-    // NppStreamContext nppCtx = make_npp_context();
+    float total_gpu_ms{0.f};
+    
+    // CUDA events are reusable.
+    cudaEvent_t start, stop;
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
 
     for (int frame_idx = 0; frame_idx < cfg.num_frames; ++frame_idx) {
+
+        cudaEventRecord(start);
 
         for (int iter = 0; iter < cfg.iters_per_frame; ++iter) {
             // KernelParams contains only algorithmic parameters.
@@ -128,7 +132,16 @@ int run_pipeline(const Config& cfg) {
             std::swap(in, out);
         }
 
-        std::cout << "frame: " << frame_idx << " out of [0.." << cfg.num_frames << ")\n";
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+
+        float gpu_ms{0.f};
+        cudaEventElapsedTime(&gpu_ms, start, stop);
+
+        total_gpu_ms += gpu_ms;
+
+        std::cout << "frame: " << frame_idx << " out of [0.." << cfg.num_frames
+                  << ") | Elapsed GPU time: " << gpu_ms << "ms\n";
 
         CUDA_CHECK(cudaMemcpy(h_r.data(), out->r, N * sizeof(float), cudaMemcpyDeviceToHost));
         CUDA_CHECK(cudaMemcpy(h_g.data(), out->g, N * sizeof(float), cudaMemcpyDeviceToHost));
@@ -170,6 +183,8 @@ int run_pipeline(const Config& cfg) {
         }
     }
 
+    float mean_gpu_ms_per_frame{total_gpu_ms / cfg.num_frames};
+
     CUDA_CHECK(cudaFree(bufA.r));
     CUDA_CHECK(cudaFree(bufA.g));
     CUDA_CHECK(cudaFree(bufA.b));
@@ -186,5 +201,5 @@ int run_pipeline(const Config& cfg) {
     std::filesystem::remove_all(cfg.output);
     std::filesystem::rename(cfg.tmp, cfg.output);
 
-    return 0;
+    return mean_gpu_ms_per_frame;
 }

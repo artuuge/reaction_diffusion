@@ -5,11 +5,16 @@
 int real_main(int argc, char* argv[]) {
 
     const auto cfg = parse_args(argc, argv);
-
-    // the canonical place to print the configuration
+    
+    // Canonical place to print the configuration.
     std::cout << cfg << '\n';
 
-    return run_pipeline(cfg);
+    float mean_gpu_ms_per_frame = run_pipeline(cfg);
+
+    // Canonical place to print the metric produced by running the pipeline.
+    std::cout << "Mean GPU time per frame: " << mean_gpu_ms_per_frame << "ms\n";
+    
+    return 0;
 }
 
 int main(int argc, char* argv[]) {
