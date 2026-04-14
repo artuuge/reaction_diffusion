@@ -1,12 +1,12 @@
-# Belousov-Zhabotisnky Reaction-Diffusion Patterns
+# Belousov-Zhabotinsky Reaction-Diffusion Patterns
 
 ## Purpose of the Project
 
-A simple CUDA kernel to convert an RGB image into a video which mimics Belousov-Zhabotisky chemical reaction.
+A simple CUDA kernel to convert an RGB image into a video which mimics Belousov-Zhabotinsky chemical reaction.
 
 ## Overview and Motivation
 
-Belousov-Zhabotisky reactions form a non-trivial class of auto-catalytic chemical reactions which have a very beautiful and perhaps a pretty counter-intuitive property of forming the so-called *dissipative structures* in a shape of moving macroscopic spiral-like patterns. A realistic model of such  reactions would require around 20 independent variables, but a simplified case can be explored with 3, or even 2 variables.
+Belousov-Zhabotinsky reactions form a non-trivial class of auto-catalytic chemical reactions which have a very beautiful and perhaps a pretty counter-intuitive property of forming the so-called *dissipative structures* in a shape of moving macroscopic spiral-like patterns. A realistic model of such  reactions would require around 20 independent variables, but a simplified case can be explored with 3, or even 2 variables.
 
 The model with 3 variables goes under a name *Oregonator*, and one may read more about it here: https://en.wikipedia.org/wiki/Oregonator. The variables mentioned are termed: *activator*, *inhibitor*, and *catalyst*.
 
@@ -45,7 +45,7 @@ $$
 -4 u(i, j) + u(i - 1, j) + u(i+1, j) + u(i, j-1) + u (i, j +1)
 $$
 
-Replace $u$ with $a$, $b$, or $c$. The time derivative can be approximated by a difference of values at time $t$ and $t + dt$ divided by $dt$, and there is an additional choice of a strategy on how to handle the values on the boundary, and in the implementation considered one takes the von Neumann conditions where the values on the boundary are fixed.
+Replace $u$ with $a$, $b$, or $c$. The time derivative can be approximated by a difference of values at time $t$ and $t + dt$ divided by $dt$, and there is an additional choice of a strategy on how to handle the values on the boundary. In the current implementation one takes the von Neumann boundary conditions where the values on the border are fixed.
 
 ## The Implementation
 
@@ -135,4 +135,4 @@ Additional comments about technical details of the implementation are provided i
 ```
 make run ARGS="--input path/to/my/file.png"
 ```
-Pay attention that the presence of the wave effects is quite sensitive to the model kinetic parameters ($\varepsilon$, $\delta$, $q$, $f$), so to keep it do not deviate too far from the default values.
+Pay attention that the presence of the wave effects is quite sensitive to the model kinetic parameters ($\varepsilon, \delta, q, f$), so to keep the effect do not deviate too far from the default values.
