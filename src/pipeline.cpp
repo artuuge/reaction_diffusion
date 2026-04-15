@@ -38,7 +38,7 @@ int num_digits(int n) {
 }
 
 float run_pipeline(const Config& cfg) {
-    // missing input files should fail fast
+    // Fail fast if the input data is missing.
     if (!std::filesystem::exists(cfg.input)) {
         throw std::runtime_error("Input file does not exist: " + cfg.input);
     }
@@ -103,9 +103,9 @@ float run_pipeline(const Config& cfg) {
         .inhibitor_speed = cfg.inhibitor_speed,           // delta
         .excitation_threshold = cfg.excitation_threshold, // q
         .stoichiometry = cfg.stoichiometry,               // f
-        .diff_activator = cfg.diff_activator,             // D_a
-        .diff_inhibitor = cfg.diff_inhibitor,             // D_i
-        .diff_catalyst = cfg.diff_catalyst,               // D_c
+        .diff_activator = cfg.diff_activator,             // D_1
+        .diff_inhibitor = cfg.diff_inhibitor,             // D_2
+        .diff_catalyst = cfg.diff_catalyst,               // D_3
         .time_step = cfg.time_step                        // dt
     };
 
@@ -114,7 +114,7 @@ float run_pipeline(const Config& cfg) {
     std::filesystem::path tmpdir{cfg.tmp};
 
     float total_gpu_ms{0.f};
-    
+
     // CUDA events are reusable.
     cudaEvent_t start, stop;
     cudaEventCreate(&start);
@@ -128,7 +128,8 @@ float run_pipeline(const Config& cfg) {
             // KernelParams contains only algorithmic parameters.
             // The numbers of rows and columns are structural parameters.
             // The block dimensions are launch parameters.
-            transform_image(*in, *out, img.rows, img.cols, cfg.block_x, cfg.block_y, p);
+            transform_image(*in, *out, img.rows, img.cols, cfg.block_x, cfg.block_y,
+                            cfg.num_channels, p);
             std::swap(in, out);
         }
 
@@ -154,7 +155,7 @@ float run_pipeline(const Config& cfg) {
         normalize_minmax(h_b);
 
         // Clamp the values to stay within [0, 1].
-        // If the values are normalized, this is a defensive guard.
+        // If the values are normalized, this becomes a defensive guard.
         for (int i = 0; i < img.rows; ++i) {
             for (int j = 0; j < img.cols; ++j) {
                 int idx = i * img.cols + j;
