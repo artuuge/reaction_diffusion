@@ -6,15 +6,15 @@ A simple CUDA kernel to convert an RGB image into a video which mimics Belousov-
 
 ## Overview and Motivation
 
-Belousov-Zhabotinsky reactions form a non-trivial class of auto-catalytic chemical reactions which have a very beautiful and perhaps a pretty counter-intuitive property of forming the so-called *dissipative structures* in a shape of moving macroscopic spiral-like patterns. A realistic model of such  reactions would require around 20 independent variables, but a simplified case can be explored with 3, or even 2 variables.
+Belousov-Zhabotinsky reaction is an example of an autocatalytic chemical reaction which has a very beautiful and a rather counter-intuitive property of forming the so-called *dissipative structures* in a shape of moving macroscopic spiral-like patterns. A realistic model of all the processes involved in this reaction would require around 20 independent variables, but a simplified case can be explored with 3, or even 2 variables.
 
-The model with 3 variables goes under a name *Oregonator*, and one may read more about it here: https://en.wikipedia.org/wiki/Oregonator. The variables mentioned are termed: *activator*, *inhibitor*, and *catalyst*.
+The model with 3 variables goes under a name of *Oregonator* in the research literature. The variables mentioned are termed *activator*, *inhibitor*, and *catalyst*.
 
 The idea of the project is to take an RGB image, and to formally perceive the red, green, and blue channels as these three variables. The chemical system is observed in a *Petri dish*, that is in 2D. One would be able to take any colored picture and apply to it the equations describing the evolution of the concentrations of the chemical compounds. This would define how the RGB values vary in time and it is therefore expected that this could produce spiral waves transforming the original image.
 
 ## The Mathematical Model
 
-The *Oregonator* model is described by a system of three differential equations:
+The *Oregonator* model is described by a system of three partial differential equations:
 
 $$
 \frac{\partial a}{\partial t} =
@@ -31,21 +31,21 @@ $$
 D_3 \Delta c + [a - c]
 $$
 
-where $a$, $b$, and $c$, are the concentrations of an activator, inhibitor, and a catalyst, respectively; the parameters $\varepsilon$, $\delta$, $q$, and $f$, are positive real values defining the kinetics of the model, and $D_1$, $D_2$, $D_3$ are diffusion coefficients; $t$ is time, and $\Delta$ is the *Laplacian* defined as a sum of second partial derivatives in space coordinates $(x, y)$:
+where $a$, $b$, and $c$, are the concentrations of an activator, an inhibitor, and a catalyst, respectively; the parameters $\varepsilon$, $\delta$, $q$, and $f$, are positive real values defining the kinetics of the model, and $D_1$, $D_2$, $D_3$ are diffusion coefficients; $t$ is time, and $\Delta$ is the *Laplacian* defined as a sum of second partial derivatives in space coordinates $(x, y)$:
 
 $$
 \Delta = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2}
 $$
 
-This kind of system of partial differential equations is naturally modelled on a parallel computing hardware like CUDA. The kinetic part is a non-linear point-wise transformation given by polynomial functions in three variables $a$, $b$, and $c$. In case of digital images, the approximating grid of space points $(x, y)$ corresponds to pixels.
+This kind of system of PDEs is naturally modelled on a CUDA parallel computing hardware. The kinetic part is a non-linear point-wise transformation given by polynomial functions in three variables $a$, $b$, and $c$. In case of digital images, the approximating grid of a space of points $(x, y)$ corresponds to pixels $(i, j)$.
 
-The computation of a Laplacian is also naturally parallelized. For an abstract function $u$ evaluated at a pixel $(i, j)$ in the bulk of the image, one needs to compute a weighted sum:
+The computation of a Laplacian is also naturally parallelized. For an abstract function $u$ evaluated at a pixel $(i, j)$ in the bulk of an image, one needs to compute a stencil in a neighbourhood of radius $d$ for each point:
 
 $$
--4 u(i, j) + u(i - 1, j) + u(i+1, j) + u(i, j-1) + u (i, j +1)
+\Delta u \approx \sum_{k, s = 0, \pm 1, ... \pm d} w_{k, s} u(i + k, j + s),
 $$
-
-Replace $u$ with $a$, $b$, or $c$. The time derivative can be approximated by a difference of values at time $t$ and $t + dt$ divided by $dt$, and there is an additional choice of a strategy on how to handle the values on the boundary. In the current implementation one takes the von Neumann boundary conditions where the values on the border are fixed.
+where $w_{k, s}$ are some coefficients.
+Replace $u$ with $a$, $b$, or $c$. The time derivative can be approximated by a difference of values at time $t$ and $t + dt$ divided by $dt$, and there is an additional choice of a strategy on how to handle the values on the boundary. In the current implementation one takes the *zero-gradient* boundary conditions.
 
 ## The Implementation
 
@@ -92,7 +92,7 @@ It is possible that ```Makefile``` is going to require some adjustment depending
 
 ## Command Line Arguments
 
-The main computation is done upon execution of ```make run```. This is equivalent to executing a binary with the following arguments selected as reasonable defaults:
+The main computation is done upon execution of ```make run```. This is equivalent to executing a binary with the following arguments assigned to reasonable defaults:
 ```
 build/cuda_demo \
     --input data/lena.png \
@@ -135,4 +135,4 @@ Additional comments about technical details of the implementation are provided i
 ```
 make run ARGS="--input path/to/my/file.png"
 ```
-Pay attention that the presence of the wave effects is quite sensitive to the model kinetic parameters ($\varepsilon, \delta, q, f$), so to keep the effect do not deviate too far from the default values.
+Pay attention that the presence of the wave effects is quite sensitive to the kinetic parameters ($\varepsilon, \delta, q, f$) of the model, so to keep the effect do not deviate too far from the default values.
