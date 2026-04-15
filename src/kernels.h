@@ -20,4 +20,4 @@ struct KernelParams {
 };
 
 void transform_image(const DeviceImage& in, DeviceImage& out, int rows, int cols, int block_x,
-                     int block_y, const KernelParams& p);
+                     int block_y, int num_channels, const KernelParams& p);
