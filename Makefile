@@ -34,7 +34,7 @@ $(TARGET): $(OBJ)
 
 $(OUTPUT)/out.mp4: $(OUTPUT)/frame_0001.png
 	@mkdir -p $(MEDIA)
-	ffmpeg -r 20 -i $(OUTPUT)/frame_%04d.png $(MEDIA)/out.mp4
+	ffmpeg -framerate 60 -i $(OUTPUT)/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 $(MEDIA)/out.mp4
 
 run: $(TARGET)
 	$(TARGET) $(ARGS)
@@ -45,4 +45,3 @@ clean:
 	rm -rf $(MEDIA)/*
 
 video: $(OUTPUT)/out.mp4
-
