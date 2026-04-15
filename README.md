@@ -42,8 +42,9 @@ This kind of system of PDEs is naturally modelled on a CUDA parallel computing h
 The computation of a Laplacian is also naturally parallelized. For an abstract function $u$ evaluated at a pixel $(i, j)$ in the bulk of an image, one needs to compute a stencil in a neighbourhood of radius $d$ for each point:
 
 $$
-\Delta u \approx \sum_{k, s = 0, \pm 1, ... \pm d} w_{k, s} u(i + k, j + s),
+\Delta u \approx \sum_{k, s = 0, \pm 1, ... \pm d} w_{k, s} u(i + k, j + s)
 $$
+
 where $w_{k, s}$ are some coefficients.
 Replace $u$ with $a$, $b$, or $c$. The time derivative can be approximated by a difference of values at time $t$ and $t + dt$ divided by $dt$, and there is an additional choice of a strategy on how to handle the values on the boundary. In the current implementation one takes the *zero-gradient* boundary conditions.
 
